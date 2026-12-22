@@ -1,0 +1,6 @@
+{
+  "name": "TASKFLOW",
+  "description": "Premium dark-mode task management dashboard with real-time Firebase Authentication and Cloud Firestore sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

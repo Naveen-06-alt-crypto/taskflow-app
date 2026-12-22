@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Settings &amp; Preferences — TASKFLOW</title>
+    <meta name="description" content="Configure your TASKFLOW profile, theme appearance, and notification preferences." />
+    <script>
+      try {
+        var t = localStorage.getItem('taskflow_theme');
+        if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
+      } catch (e) {}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-page="settings">
+    <div id="auth-gate" class="auth-gate" aria-live="polite">
+      <div class="brand-mark">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4" />
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+          </svg>
+        </span>
+        <span>TASKFLOW</span>
+      </div>
+      <div class="spinner" aria-hidden="true"></div>
+      <p class="auth-gate-text">Loading Settings...</p>
+    </div>
+
+    <div id="app-shell" class="app-layout hidden">
+      <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+      <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
+        <div class="sidebar-top">
+          <div class="sidebar-brand-row">
+            <a href="./index.html" class="brand-mark">
+              <span class="brand-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 11l3 3L22 4" />
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                </svg>
+              </span>
+              <span>TASKFLOW</span>
+            </a>
+            <button id="sidebar-close-btn" class="btn-icon sidebar-close-btn" type="button" aria-label="Close navigation menu">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <nav class="sidebar-section" aria-label="Workspace navigation">
+            <p class="sidebar-section-label">Workspace</p>
+            <ul class="nav-list">
+              <li>
+                <a href="./index.html" class="nav-btn">
+                  <span class="nav-btn-left">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect width="7" height="7" x="3" y="3" rx="1" />
+                      <rect width="7" height="7" x="14" y="3" rx="1" />
+                      <rect width="7" height="7" x="14" y="14" rx="1" />
+                      <rect width="7" height="7" x="3" y="14" rx="1" />
+                    </svg>
+                    <span>Task Dashboard</span>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a href="./index.html?view=calendar" class="nav-btn">
+                  <span class="nav-btn-left">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+                      <line x1="16" x2="16" y1="2" y2="6" />
+                      <line x1="8" x2="8" y1="2" y2="6" />
+                      <line x1="3" x2="21" y1="10" y2="10" />
+                    </svg>
+                    <span>Calendar</span>
+                  </span>
+                </a>
+              </li>
+            </ul>
+          </nav>
+
+          <div class="sidebar-section">
+            <p class="sidebar-section-label">Account</p>
+            <ul class="nav-list">
+              <li>
+                <a href="./notifications.html" class="nav-btn">
+                  <span class="nav-btn-left">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                      <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                    </svg>
+                    <span>Notifications</span>
+                  </span>
+                  <span class="sidebar-nav-badge tabular-nums hidden" id="sidebar-unread-badge">0</span>
+                </a>
+              </li>
+              <li>
+                <a href="./settings.html" class="nav-btn active" aria-current="page">
+                  <span class="nav-btn-left">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                    <span>Settings</span>
+                  </span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="user-card">
+            <div id="user-avatar" class="user-avatar" aria-hidden="true">U</div>
+            <div class="user-meta">
+              <span id="user-display-name" class="user-name">User</span>
+              <span id="user-email" class="user-email">user@example.com</span>
+            </div>
+          </div>
+          <button id="logout-btn" type="button" class="btn btn-ghost logout-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" x2="9" y1="12" y2="12" />
+            </svg>
+            <span>Sign out</span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="top-header">
+          <div class="header-left">
+            <button id="menu-toggle-btn" class="btn btn-secondary menu-toggle-btn" type="button" aria-label="Open navigation menu">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="4" x2="20" y1="12" y2="12" />
+                <line x1="4" x2="20" y1="6" y2="6" />
+                <line x1="4" x2="20" y1="18" y2="18" />
+              </svg>
+            </button>
+            <div class="welcome-group">
+              <h1 class="welcome-title">Settings</h1>
+              <p class="current-date">Manage your profile, theme, and notification preferences.</p>
+            </div>
+          </div>
+
+          <div class="header-actions">
+            <button id="theme-toggle-btn" type="button" class="icon-square-btn" aria-label="Switch color theme" title="Toggle light/dark theme">
+              <svg class="theme-icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2" />
+                <path d="M12 20v2" />
+                <path d="m4.93 4.93 1.41 1.41" />
+                <path d="m17.66 17.66 1.41 1.41" />
+                <path d="M2 12h2" />
+                <path d="M20 12h2" />
+                <path d="m6.34 17.66-1.41 1.41" />
+                <path d="m19.07 4.93-1.41 1.41" />
+              </svg>
+              <svg class="theme-icon-moon hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+            </button>
+            <a href="./notifications.html" class="btn btn-secondary">View Notifications</a>
+          </div>
+        </header>
+
+        <div class="settings-stack">
+          <!-- Profile Section -->
+          <section class="settings-card" aria-labelledby="profile-section-title">
+            <div class="settings-card-header">
+              <h2 id="profile-section-title" class="settings-card-title">Profile</h2>
+              <p class="settings-card-desc">Update the display name shown across your TASKFLOW workspace.</p>
+            </div>
+            <form id="profile-form" class="settings-card-body" novalidate>
+              <div class="profile-inline-form">
+                <div class="form-group">
+                  <label for="profile-name-input" class="form-label">Display Name</label>
+                  <input id="profile-name-input" type="text" class="form-input" maxlength="100" required />
+                  <span id="profile-name-error" class="field-error"></span>
+                </div>
+                <button id="profile-save-btn" type="submit" class="btn btn-primary" style="margin-bottom: 22px;">
+                  <span id="profile-save-spinner" class="spinner hidden" aria-hidden="true"></span>
+                  <span>Update Profile</span>
+                </button>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Account Email</label>
+                <input id="profile-email-readonly" type="email" class="form-input" readonly disabled />
+              </div>
+            </form>
+          </section>
+
+          <!-- Appearance Section -->
+          <section class="settings-card" aria-labelledby="appearance-section-title">
+            <div class="settings-card-header">
+              <h2 id="appearance-section-title" class="settings-card-title">Appearance</h2>
+              <p class="settings-card-desc">Choose between the dark navy theme and the crisp light theme.</p>
+            </div>
+            <div class="settings-card-body">
+              <div class="settings-row">
+                <div class="settings-row-info">
+                  <span class="settings-row-title">Interface Theme</span>
+                  <span class="settings-row-desc">Saved automatically to your account preferences.</span>
+                </div>
+                <div class="segmented-tabs" role="group" aria-label="Color theme">
+                  <button type="button" class="segmented-tab" data-theme-choice="dark">Dark</button>
+                  <button type="button" class="segmented-tab" data-theme-choice="light">Light</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Notification Preferences Section -->
+          <form id="preferences-form" class="settings-card" aria-labelledby="notif-prefs-title">
+            <div class="settings-card-header">
+              <h2 id="notif-prefs-title" class="settings-card-title">Notification Preferences</h2>
+              <p class="settings-card-desc">Control which events trigger in-app alerts and browser deadline notifications.</p>
+            </div>
+            <div class="settings-card-body">
+              <!-- Browser Permission Control -->
+              <div class="browser-perm-bar">
+                <div class="browser-perm-info">
+                  <span id="browser-perm-status" class="browser-perm-status">Browser permission: Checking...</span>
+                  <span id="browser-perm-hint">Browser reminders appear while TASKFLOW is open in your browser.</span>
+                </div>
+                <button id="request-browser-perm-btn" type="button" class="btn btn-secondary">Enable Browser Alerts</button>
+              </div>
+
+              <div class="settings-row">
+                <div class="settings-row-info">
+                  <label for="pref-in-app" class="settings-row-title">In-app notifications</label>
+                  <span class="settings-row-desc">Record notifications in your bell dropdown and Notification Center.</span>
+                </div>
+                <label class="toggle-switch">
+                  <input id="pref-in-app" type="checkbox" checked />
+                  <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                </label>
+              </div>
+
+              <div class="settings-row">
+                <div class="settings-row-info">
+                  <label for="pref-browser" class="settings-row-title">Browser notifications</label>
+                  <span class="settings-row-desc">Display native desktop alerts for important deadlines while the app is open.</span>
+                </div>
+                <label class="toggle-switch">
+                  <input id="pref-browser" type="checkbox" />
+                  <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                </label>
+              </div>
+
+              <div class="settings-row">
+                <div class="settings-row-info">
+                  <label for="pref-task-activity" class="settings-row-title">Task activity notifications</label>
+                  <span class="settings-row-desc">Notify when tasks or subtasks are created, updated, completed, or deleted.</span>
+                </div>
+                <label class="toggle-switch">
+                  <input id="pref-task-activity" type="checkbox" checked />
+                  <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                </label>
+              </div>
+
+              <div class="settings-row">
+                <div class="settings-row-info">
+                  <label for="pref-deadline" class="settings-row-title">Deadline reminders</label>
+                  <span class="settings-row-desc">Notify for upcoming deadlines, tasks approaching tomorrow, and tasks due today.</span>
+                </div>
+                <label class="toggle-switch">
+                  <input id="pref-deadline" type="checkbox" checked />
+                  <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                </label>
+              </div>
+
+              <div class="settings-row">
+                <div class="settings-row-info">
+                  <label for="pref-overdue" class="settings-row-title">Overdue alerts</label>
+                  <span class="settings-row-desc">Notify when incomplete tasks pass their due date.</span>
+                </div>
+                <label class="toggle-switch">
+                  <input id="pref-overdue" type="checkbox" checked />
+                  <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="settings-card-footer">
+              <button id="prefs-save-btn" type="submit" class="btn btn-primary">
+                <span id="prefs-save-spinner" class="spinner hidden" aria-hidden="true"></span>
+                <span>Save Preferences</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </main>
+    </div>
+
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+    <script type="module" src="./script.js"></script>
+  </body>
+</html>

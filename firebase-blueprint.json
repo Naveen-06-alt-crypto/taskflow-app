@@ -1,0 +1,236 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private profile metadata for an authenticated TASKFLOW user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name of the user.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "User email address.",
+          "maxLength": 254
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "A personal task item owned by a specific user, with optional bounded subtasks.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner UID matching the parent user document.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Short descriptive title of the task.",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "description": {
+          "type": "string",
+          "description": "Optional detailed notes for the task.",
+          "maxLength": 2000
+        },
+        "category": {
+          "type": "string",
+          "description": "Optional task category label (e.g., General, Work, Personal).",
+          "maxLength": 50
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["High", "Medium", "Low"],
+          "description": "Priority level of the task."
+        },
+        "dueDate": {
+          "type": "string",
+          "description": "Due date in YYYY-MM-DD format or empty string if unscheduled.",
+          "maxLength": 10,
+          "pattern": "^(\\d{4}-\\d{2}-\\d{2})?$"
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the task is completed."
+        },
+        "subtasks": {
+          "type": "array",
+          "description": "Optional bounded list of up to 25 subtasks ({ id, title, completed })."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the task was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the task was last updated."
+        }
+      },
+      "required": ["userId", "title", "description", "priority", "dueDate", "completed", "createdAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "A user-owned notification item synchronized in real time.",
+      "type": "object",
+      "properties": {
+        "notificationId": {
+          "type": "string",
+          "description": "Unique identifier matching the Firestore document ID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Owner UID matching the parent user document.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Short notification headline.",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "message": {
+          "type": "string",
+          "description": "Descriptive notification body text.",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "task_created",
+            "task_updated",
+            "task_completed",
+            "task_deleted",
+            "deadline_upcoming",
+            "deadline_today",
+            "deadline_overdue",
+            "deadline_approaching",
+            "subtask_completed",
+            "subtasks_all_completed",
+            "system_welcome",
+            "system_profile_updated",
+            "system_settings_updated"
+          ],
+          "description": "Semantic category of the notification."
+        },
+        "relatedTaskId": {
+          "type": "string",
+          "description": "Optional related task document ID or empty string.",
+          "maxLength": 128,
+          "pattern": "^([a-zA-Z0-9_\\-]+)?$"
+        },
+        "isRead": {
+          "type": "boolean",
+          "description": "Whether the notification has been read by the user."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the notification was created."
+        }
+      },
+      "required": ["notificationId", "userId", "title", "message", "type", "relatedTaskId", "isRead", "createdAt"]
+    },
+    "NotificationPreferences": {
+      "title": "NotificationPreferences",
+      "description": "Per-user notification and appearance preferences.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner UID matching the parent user document.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "inAppEnabled": {
+          "type": "boolean",
+          "description": "Enable or disable in-app notifications."
+        },
+        "browserEnabled": {
+          "type": "boolean",
+          "description": "Enable or disable native browser notifications."
+        },
+        "taskActivityEnabled": {
+          "type": "boolean",
+          "description": "Enable or disable task and subtask activity notifications."
+        },
+        "deadlineRemindersEnabled": {
+          "type": "boolean",
+          "description": "Enable or disable upcoming, approaching, and due-today deadline reminders."
+        },
+        "overdueAlertsEnabled": {
+          "type": "boolean",
+          "description": "Enable or disable overdue task alerts."
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["dark", "light"],
+          "description": "Preferred UI color theme."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when preferences were last saved."
+        }
+      },
+      "required": [
+        "userId",
+        "inAppEnabled",
+        "browserEnabled",
+        "taskActivityEnabled",
+        "deadlineRemindersEnabled",
+        "overdueAlertsEnabled",
+        "theme",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile document keyed by Firebase Auth UID."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/Task" },
+      "description": "User-owned tasks subcollection with real-time synchronization."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User-owned notifications subcollection with real-time synchronization."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/NotificationPreferences" },
+      "description": "Per-user notification and appearance preferences (document ID: preferences)."
+    }
+  }
+}

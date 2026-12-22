@@ -1,0 +1,284 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Shared Hardened Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Total Array Guard for optional Task subtasks (bounded to 25 items)
+    function hasValidSubtasks(data) {
+      return !('subtasks' in data) || (
+        data.subtasks is list
+        && data.subtasks.size() <= 25
+        && (
+          data.subtasks.size() == 0
+          || (
+            data.subtasks[0] is map
+            && data.subtasks[0].keys().hasAll(['id', 'title', 'completed'])
+            && data.subtasks[0].keys().hasOnly(['id', 'title', 'completed'])
+            && isValidId(data.subtasks[0].id)
+            && data.subtasks[0].title is string
+            && data.subtasks[0].title.size() >= 1
+            && data.subtasks[0].title.size() <= 120
+            && data.subtasks[0].completed is bool
+          )
+        )
+      );
+    }
+
+    // Optional category label (bounded to 50 chars, backward-compatible)
+    function hasValidCategory(data) {
+      return !('category' in data) || (
+        data.category is string
+        && data.category.size() <= 50
+      );
+    }
+
+    // Validation Blueprint: UserProfile
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 100
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 254
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: Task
+    function isValidTask(data, userId) {
+      return data.keys().hasAll(['userId', 'title', 'description', 'priority', 'dueDate', 'completed', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'title', 'description', 'category', 'priority', 'dueDate', 'completed', 'subtasks', 'createdAt', 'updatedAt'])
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 150
+        && data.description is string
+        && data.description.size() <= 2000
+        && hasValidCategory(data)
+        && data.priority is string
+        && data.priority in ['High', 'Medium', 'Low']
+        && data.dueDate is string
+        && data.dueDate.size() <= 10
+        && data.dueDate.matches('^(\\d{4}-\\d{2}-\\d{2})?$')
+        && data.completed is bool
+        && hasValidSubtasks(data)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: Notification
+    function isValidNotification(data, userId, notificationId) {
+      return data.keys().hasAll(['notificationId', 'userId', 'title', 'message', 'type', 'relatedTaskId', 'isRead', 'createdAt'])
+        && data.keys().hasOnly(['notificationId', 'userId', 'title', 'message', 'type', 'relatedTaskId', 'isRead', 'createdAt'])
+        && isValidId(data.notificationId)
+        && data.notificationId == notificationId
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 150
+        && data.message is string
+        && data.message.size() >= 1
+        && data.message.size() <= 500
+        && data.type is string
+        && data.type in [
+          'task_created',
+          'task_updated',
+          'task_completed',
+          'task_deleted',
+          'deadline_upcoming',
+          'deadline_today',
+          'deadline_overdue',
+          'deadline_approaching',
+          'subtask_completed',
+          'subtasks_all_completed',
+          'system_welcome',
+          'system_profile_updated',
+          'system_settings_updated'
+        ]
+        && data.relatedTaskId is string
+        && data.relatedTaskId.size() <= 128
+        && data.relatedTaskId.matches('^([a-zA-Z0-9_\\-]+)?$')
+        && data.isRead is bool
+        && data.createdAt is timestamp;
+    }
+
+    // Validation Blueprint: NotificationPreferences
+    function isValidPreferences(data, userId) {
+      return data.keys().hasAll([
+          'userId',
+          'inAppEnabled',
+          'browserEnabled',
+          'taskActivityEnabled',
+          'deadlineRemindersEnabled',
+          'overdueAlertsEnabled',
+          'theme',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'inAppEnabled',
+          'browserEnabled',
+          'taskActivityEnabled',
+          'deadlineRemindersEnabled',
+          'overdueAlertsEnabled',
+          'theme',
+          'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && data.inAppEnabled is bool
+        && data.browserEnabled is bool
+        && data.taskActivityEnabled is bool
+        && data.deadlineRemindersEnabled is bool
+        && data.overdueAlertsEnabled is bool
+        && data.theme is string
+        && data.theme in ['dark', 'light']
+        && data.updatedAt is timestamp;
+    }
+
+    // User Profiles (Private PII isolation: owner-only read & write)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'updatedAt']);
+      allow delete: if false;
+
+      // User Tasks Subcollection
+      match /tasks/{taskId} {
+        allow get: if isValidId(userId) && isValidId(taskId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().userId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(taskId)
+          && isOwner(userId)
+          && isValidTask(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+
+        allow update: if isValidId(userId)
+          && isValidId(taskId)
+          && isOwner(userId)
+          && isValidTask(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action 1: Toggle completion status
+            incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt'])
+            ||
+            // Action 2: Toggle or update subtasks
+            incoming().diff(existing()).affectedKeys().hasOnly(['subtasks', 'updatedAt'])
+            ||
+            // Action 3: Edit task details
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'category', 'priority', 'dueDate', 'completed', 'subtasks', 'updatedAt'])
+          );
+
+        allow delete: if isValidId(userId) && isValidId(taskId) && isOwner(userId);
+      }
+
+      // User Notifications Subcollection
+      match /notifications/{notificationId} {
+        allow get: if isValidId(userId) && isValidId(notificationId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().userId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(notificationId)
+          && isOwner(userId)
+          && isValidNotification(incoming(), userId, notificationId)
+          && incoming().createdAt == request.time;
+
+        allow update: if isValidId(userId)
+          && isValidId(notificationId)
+          && isOwner(userId)
+          && isValidNotification(incoming(), userId, notificationId)
+          && incoming().notificationId == existing().notificationId
+          && incoming().userId == existing().userId
+          && incoming().type == existing().type
+          && incoming().title == existing().title
+          && incoming().message == existing().message
+          && incoming().relatedTaskId == existing().relatedTaskId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['isRead']);
+
+        allow delete: if isValidId(userId) && isValidId(notificationId) && isOwner(userId);
+      }
+
+      // User Settings & Notification Preferences (doc ID: preferences)
+      match /settings/{settingId} {
+        allow get: if isValidId(userId) && settingId == 'preferences' && isOwner(userId);
+        allow list: if false;
+
+        allow create: if isValidId(userId)
+          && settingId == 'preferences'
+          && isOwner(userId)
+          && isValidPreferences(incoming(), userId)
+          && incoming().updatedAt == request.time;
+
+        allow update: if isValidId(userId)
+          && settingId == 'preferences'
+          && isOwner(userId)
+          && isValidPreferences(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'inAppEnabled',
+            'browserEnabled',
+            'taskActivityEnabled',
+            'deadlineRemindersEnabled',
+            'overdueAlertsEnabled',
+            'theme',
+            'updatedAt'
+          ]);
+
+        allow delete: if false;
+      }
+    }
+  }
+}

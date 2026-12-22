@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Notifications — TASKFLOW</title>
+    <meta name="description" content="Manage your TASKFLOW task alerts, deadline reminders, and system notifications in real time." />
+    <script>
+      try {
+        var t = localStorage.getItem('taskflow_theme');
+        if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
+      } catch (e) {}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-page="notifications">
+    <!-- Auth Protection Veil -->
+    <div id="auth-gate" class="auth-gate" aria-live="polite">
+      <div class="brand-mark">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4" />
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+          </svg>
+        </span>
+        <span>TASKFLOW</span>
+      </div>
+      <div class="spinner" aria-hidden="true"></div>
+      <p class="auth-gate-text">Loading Notification Center...</p>
+    </div>
+
+    <div id="app-shell" class="app-layout hidden">
+      <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+      <!-- Sidebar Navigation -->
+      <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
+        <div class="sidebar-top">
+          <div class="sidebar-brand-row">
+            <a href="./index.html" class="brand-mark">
+              <span class="brand-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 11l3 3L22 4" />
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                </svg>
+              </span>
+              <span>TASKFLOW</span>
+            </a>
+            <button id="sidebar-close-btn" class="btn-icon sidebar-close-btn" type="button" aria-label="Close navigation menu">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <nav class="sidebar-section" aria-label="Workspace navigation">
+            <p class="sidebar-section-label">Workspace</p>
+            <ul class="nav-list">
+              <li>
+                <a href="./index.html" class="nav-btn">
+                  <span class="nav-btn-left">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect width="7" height="7" x="3" y="3" rx="1" />
+                      <rect width="7" height="7" x="14" y="3" rx="1" />
+                      <rect width="7" height="7" x="14" y="14" rx="1" />
+                      <rect width="7" height="7" x="3" y="14" rx="1" />
+                    </svg>
+                    <span>Task Dashboard</span>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a href="./index.html?view=calendar" class="nav-btn">
+                  <span class="nav-btn-left">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+                      <line x1="16" x2="16" y1="2" y2="6" />
+                      <line x1="8" x2="8" y1="2" y2="6" />
+                      <line x1="3" x2="21" y1="10" y2="10" />
+                    </svg>
+                    <span>Calendar</span>
+                  </span>
+                </a>
+              </li>
+            </ul>
+          </nav>
+
+          <div class="sidebar-section">
+            <p class="sidebar-section-label">Account</p>
+            <ul class="nav-list">
+              <li>
+                <a href="./notifications.html" class="nav-btn active" aria-current="page">
+                  <span class="nav-btn-left">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                      <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                    </svg>
+                    <span>Notifications</span>
+                  </span>
+                  <span class="sidebar-nav-badge tabular-nums hidden" id="sidebar-unread-badge">0</span>
+                </a>
+              </li>
+              <li>
+                <a href="./settings.html" class="nav-btn">
+                  <span class="nav-btn-left">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                    <span>Settings</span>
+                  </span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="user-card">
+            <div id="user-avatar" class="user-avatar" aria-hidden="true">U</div>
+            <div class="user-meta">
+              <span id="user-display-name" class="user-name">User</span>
+              <span id="user-email" class="user-email">user@example.com</span>
+            </div>
+          </div>
+          <button id="logout-btn" type="button" class="btn btn-ghost logout-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" x2="9" y1="12" y2="12" />
+            </svg>
+            <span>Sign out</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Notifications Content -->
+      <main class="main-content">
+        <header class="top-header">
+          <div class="header-left">
+            <button id="menu-toggle-btn" class="btn btn-secondary menu-toggle-btn" type="button" aria-label="Open navigation menu">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="4" x2="20" y1="12" y2="12" />
+                <line x1="4" x2="20" y1="6" y2="6" />
+                <line x1="4" x2="20" y1="18" y2="18" />
+              </svg>
+            </button>
+            <div class="welcome-group">
+              <h1 class="welcome-title">Notification Center</h1>
+              <p class="current-date">Real-time task activity, deadline alerts, and account updates.</p>
+            </div>
+          </div>
+
+          <div class="header-actions">
+            <button id="theme-toggle-btn" type="button" class="icon-square-btn" aria-label="Switch color theme" title="Toggle light/dark theme">
+              <svg class="theme-icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2" />
+                <path d="M12 20v2" />
+                <path d="m4.93 4.93 1.41 1.41" />
+                <path d="m17.66 17.66 1.41 1.41" />
+                <path d="M2 12h2" />
+                <path d="M20 12h2" />
+                <path d="m6.34 17.66-1.41 1.41" />
+                <path d="m19.07 4.93-1.41 1.41" />
+              </svg>
+              <svg class="theme-icon-moon hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+            </button>
+
+            <button id="notif-page-mark-all" type="button" class="btn btn-secondary" disabled>Mark all read</button>
+            <button id="notif-page-clear-all" type="button" class="btn btn-danger" disabled>Clear all</button>
+          </div>
+        </header>
+
+        <!-- Summary KPI Strip -->
+        <section class="notif-kpi-grid" aria-label="Notification metrics">
+          <div class="kpi-card">
+            <span class="kpi-label">Total Notifications</span>
+            <div class="kpi-value-row">
+              <span id="notif-stat-total" class="kpi-value tabular-nums">0</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Unread</span>
+            <div class="kpi-value-row">
+              <span id="notif-stat-unread" class="kpi-value accent-warning tabular-nums">0</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Deadlines &amp; Overdue</span>
+            <div class="kpi-value-row">
+              <span id="notif-stat-deadlines" class="kpi-value accent-danger tabular-nums">0</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Filter Tabs Toolbar -->
+        <section class="workspace-toolbar" aria-label="Filter notifications">
+          <div class="segmented-tabs" role="tablist" aria-label="Notification categories">
+            <button type="button" class="segmented-tab active" role="tab" aria-selected="true" data-notif-filter="all">All</button>
+            <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-notif-filter="unread">Unread</button>
+            <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-notif-filter="tasks">Tasks</button>
+            <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-notif-filter="deadlines">Deadlines</button>
+            <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-notif-filter="subtasks">Subtasks</button>
+            <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-notif-filter="system">System</button>
+          </div>
+
+          <a href="./settings.html" class="btn btn-ghost">Notification Settings</a>
+        </section>
+
+        <!-- Loading Skeleton -->
+        <div id="notif-page-skeleton" class="task-board">
+          <div class="skeleton-list">
+            <div class="skeleton-row">
+              <div class="skeleton-box" style="width: 34px; height: 34px;"></div>
+              <div style="flex: 1; display: flex; flex-direction: column; gap: 8px;">
+                <div class="skeleton-box" style="width: 44%; height: 15px;"></div>
+                <div class="skeleton-box" style="width: 72%; height: 12px;"></div>
+              </div>
+            </div>
+            <div class="skeleton-row">
+              <div class="skeleton-box" style="width: 34px; height: 34px;"></div>
+              <div style="flex: 1; display: flex; flex-direction: column; gap: 8px;">
+                <div class="skeleton-box" style="width: 38%; height: 15px;"></div>
+                <div class="skeleton-box" style="width: 60%; height: 12px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notification Cards List -->
+        <ul id="notif-page-list" class="notif-cards-list hidden"></ul>
+
+        <!-- Empty State -->
+        <section id="notif-page-empty" class="task-board hidden">
+          <div class="empty-state">
+            <div class="empty-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+              </svg>
+            </div>
+            <h2 id="notif-empty-title" class="empty-title">No notifications</h2>
+            <p id="notif-empty-copy" class="empty-copy">When you create tasks, complete subtasks, or approach deadlines, updates will appear here.</p>
+            <a href="./index.html" class="btn btn-primary">Back to Dashboard</a>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Clear All Confirmation Modal -->
+    <div id="clear-notifs-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="clear-notifs-title">
+      <div class="modal-panel modal-sm">
+        <div class="modal-header">
+          <h2 id="clear-notifs-title" class="modal-title">Clear All Notifications</h2>
+          <button id="clear-notifs-close" type="button" class="btn-icon" aria-label="Close modal">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p class="confirm-copy">
+            Remove all notifications from your Notification Center? This action cannot be undone.
+          </p>
+        </div>
+        <div class="modal-footer">
+          <button id="clear-notifs-cancel" type="button" class="btn btn-secondary">Cancel</button>
+          <button id="clear-notifs-confirm" type="button" class="btn btn-danger">
+            <span id="clear-notifs-spinner" class="spinner hidden" aria-hidden="true"></span>
+            <span>Clear All</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+    <script type="module" src="./script.js"></script>
+  </body>
+</html>
